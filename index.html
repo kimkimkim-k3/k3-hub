@@ -86,6 +86,7 @@ body{background:var(--bg);word-break:keep-all}
 .card.glass::before{display:none}
 .card .row{margin-top:auto}.card h2{padding-top:4px}
 .btn.go,.btn.go:hover{background:var(--fill);color:#fff}.btn.go:hover{filter:brightness(1.1)}
+.btn.log{--pill-pad-base:4px;color:var(--sub);font-weight:500}
 @media (min-width:700px){
 .card.featured{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr auto auto;column-gap:18px}
 .featured .pic{grid-area:1/1/4/2}.featured h2{grid-area:1/2;align-self:end;font-size:32px;letter-spacing:-.03em}
@@ -124,7 +125,7 @@ input,select,textarea{border-color:#8885}
   <p>K³ STUDIO의 Windows 앱과 게임을 여기에서 받아 보세요.</p>
  </section>
  <main id="grid"></main>
- <section class="updates" hidden><h2>업데이트 소식</h2><div id="updates"></div></section>
+ <section class="updates"><h2>업데이트 소식</h2><div id="updates"><article data-pin><h3>K³ STUDIO HUB</h3><p>2027-01-02 — 새 디자인, 검색창, 앱별 변경 기록 링크 적용</p></article></div></section>
  <section class="guide">
   <h2>Windows 앱 설치하기</h2>
   <ol>
@@ -148,7 +149,7 @@ input,select,textarea{border-color:#8885}
   <div><button type="submit" class="elas">저장</button><button type="button" id="cancel" class="elas">취소</button></div>
  </form>
 </dialog>
-<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png","desc":""},{"title":"글래스 메모장","type":"app","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png","desc":""},{"title":"Gleg AI","type":"app","ver":"v1.1.1","url":"https://github.com/Beahaaaaaa/K3-AI/releases/latest","img":"assets/k3-ai.png","desc":""},{"title":"레볼루션 RPG","type":"game","url":"https://www.roblox.com/ko/games/107896327321201/unnamed","img":"assets/revolution-rpg.jpg","desc":""}]</script>
+<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","ver":"v0.3.2","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png","shot":"assets/shot-glass-calendar.png","desc":"일정을 한눈에 보고, 앱 안에서 클릭 한 번으로 업데이트해요.","news":"2027-01-02 — 아이스 블루 앱 아이콘 교체","changelog":"https://github.com/kimkimkim-k3/glass-calendar/releases"},{"title":"글래스 메모장","type":"app","ver":"v0.3.0","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png","shot":"assets/shot-glass-memo.png","desc":"Ctrl+Shift+M으로 언제든 띄우고, 투명하게 겹쳐 두는 메모장.","news":"2027-01-02 — 아이스 블루 앱 아이콘·자동 업데이트 추가","changelog":"https://github.com/kimkimkim-k3/glass-memo/releases"},{"title":"Gleg AI","type":"app","ver":"v2.2.0","url":"https://github.com/Beahaaaaaa/K3-AI/releases/latest","img":"assets/k3-ai.png","desc":"일상을 더 빠르도록, Gleg AI","changelog":"https://github.com/Beahaaaaaa/K3-AI/releases"},{"title":"레볼루션 RPG","type":"game","url":"https://www.roblox.com/ko/games/107896327321201/unnamed","img":"assets/revolution-rpg.jpg","desc":"나라를 되찾으세요."}]</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),EDIT=new URLSearchParams(location.search).has('edit');
@@ -430,7 +431,7 @@ tabs.addEventListener('click',e=>{
 });
 
 function render(instant){
- $('grid').textContent='';$('updates').textContent='';
+ $('grid').textContent='';$('updates').querySelectorAll('[data-dyn]').forEach(n=>n.remove());
  const norm=v=>v.toLowerCase().replace(/\s+/g,''),query=norm($('q').value);
  items.forEach((it,i)=>{
   if(filter&&it.type!==filter)return;
@@ -445,9 +446,10 @@ function render(instant){
    row.append(ed,rm);
   }
   row.append(it.url?el('a',{className:'btn go elas',href:it.url,textContent:it.type==='game'?'플레이':'받기',target:'_blank',rel:'noopener'}):el('span',{textContent:'준비 중'}));
+  if(it.changelog)row.append(el('a',{className:'btn log elas',href:it.changelog,textContent:'변경 기록',target:'_blank',rel:'noopener'}));
   if(it.desc)card.append(pic,el('h2',{textContent:it.title}),el('p',{className:'desc',textContent:it.desc}),row);else card.append(pic,el('h2',{textContent:it.title}),row);$('grid').append(card);
   if(EDIT){const miss=[!it.shot&&'실행 화면',!it.desc&&'설명',!it.ver&&'버전',!it.news&&'업데이트 소식'].filter(Boolean);if(miss.length)row.before(el('p',{className:'todo',textContent:'비어 있음: '+miss.join(', ')}))}
-  if(it.news){const a=el('article',{});a.append(el('h3',{textContent:it.title+(it.ver?' '+it.ver:'')}),el('p',{textContent:it.news}));$('updates').append(a)}
+  if(it.news){const a=el('article',{});a.dataset.dyn='';a.append(el('h3',{textContent:it.title+(it.ver?' '+it.ver:'')}),el('p',{textContent:it.news}));$('updates').append(a)}
   card.querySelectorAll('.btn,button').forEach(elastic);elastic(card);
  });
  document.querySelector('.updates').hidden=!$('updates').childElementCount;
@@ -486,7 +488,7 @@ theme(t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('theme').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(n);try{localStorage.setItem('k3-theme',n)}catch{}};
 $('save').onclick=()=>{
  const doc=document.documentElement.cloneNode(true),q=s=>doc.querySelector(s);
- doc.removeAttribute('data-theme');q('#grid').textContent='';q('#updates').textContent='';q('.updates').setAttribute('hidden','');q('.intro').removeAttribute('hidden');q('#note').textContent='';q('#dlg').removeAttribute('open');
+ doc.removeAttribute('data-theme');q('#grid').textContent='';q('#updates').querySelectorAll('[data-dyn]').forEach(n=>n.remove());q('.updates').setAttribute('hidden','');q('.intro').removeAttribute('hidden');q('#note').textContent='';q('#dlg').removeAttribute('open');
  q('#add').setAttribute('hidden','');q('#save').setAttribute('hidden','');
  q('#data').textContent=JSON.stringify(items).replace(/</g,'\\u003c');
  // drop runtime-only physics state from the saved copy
