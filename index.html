@@ -13,27 +13,41 @@
 <meta property="og:image" content="https://kimkimkim-k3.github.io/k3-hub/assets/glass-calendar.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--ink:#14202e;--sub:#536276;--bg:#e6ecf4;--glass:#ffffff8c;--edge:#fff;--accent:#1769e0;color-scheme:light}
-:root[data-theme=dark]{--ink:#eef3fa;--sub:#98a6b9;--bg:#070a10;--glass:#1b24348c;--edge:#ffffff2b;--accent:#7cb6ff;color-scheme:dark}
+:root{--ink:#14202e;--sub:#536276;--bg:#e6ecf4;--glass:#ffffff8c;--edge:#fff;--accent:#1769e0;--pill-track:#14202e0d;--pill-hover:#14202e10;--pill-on:#ffffffe6;--pill-on-shadow:0 1px 2px #0000001a,inset 0 1px #fff;color-scheme:light;
+/* Apple Dynamic Island concentric pill geometry:
+   inner radius = outer radius − padding · icon side = (height − icon) / 2 · text side = normal padding + 0.21 × radius */
+--bar-pad:8px;--pill-r:16px;--pill-h:calc(var(--pill-r) * 2);--bar-r:calc(var(--pill-r) + var(--bar-pad));--pill-icon:16px;--pill-pad-base:12px}
+:root[data-theme=dark]{--ink:#eef3fa;--sub:#98a6b9;--bg:#070a10;--glass:#1b24348c;--edge:#ffffff2b;--accent:#7cb6ff;--pill-track:#ffffff10;--pill-hover:#ffffff14;--pill-on:#ffffff26;--pill-on-shadow:0 1px 2px #00000040,inset 0 1px #ffffff38;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(60vmax 50vmax at 0 0,#4c9dff38,transparent 70%),radial-gradient(60vmax 50vmax at 100% 100%,#a58bfa33,transparent 70%),var(--bg) fixed;padding:24px}
 .wrap{max-width:1040px;margin:auto}
 .glass,dialog{background:var(--glass);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--edge);box-shadow:inset 0 1px var(--edge),0 12px 32px #0000001f}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 10px 22px;border-radius:24px}
-h1{font-size:20px;letter-spacing:-.02em;margin-right:auto}
-button,.btn{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-radius:11px;padding:6px 12px;cursor:pointer;text-decoration:none;transition:background .2s}
-button:hover,.btn:hover,button[aria-pressed=true]{background:var(--glass)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:var(--bar-pad);border-radius:var(--bar-r)}
+h1{font-size:20px;letter-spacing:-.02em;line-height:1.2;margin-right:auto;padding:0 10px 0 12px;white-space:nowrap}
+button,.btn,.chip{--pill-pad-icon:calc((var(--pill-h) - var(--pill-icon)) / 2);--pill-pad-text:calc(var(--pill-pad-base) + 0.21 * var(--pill-r))}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--pill-icon) * .35);height:var(--pill-h);padding:0 var(--pill-pad-text);border-radius:var(--pill-r);font:inherit;font-size:13px;line-height:1;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,box-shadow .2s}
+button:has(>.ic),.btn:has(>.ic){padding-left:var(--pill-pad-icon)}
+.ic{display:block;flex:none;width:var(--pill-icon);height:var(--pill-icon)}
+.chip{display:inline-flex;align-items:center;height:var(--pill-h);padding:0 var(--pill-pad-text);border-radius:var(--pill-r);font-size:11.5px;line-height:1;font-weight:600;letter-spacing:-.01em;color:var(--sub);background:var(--pill-track);white-space:nowrap}
+#tabs{--seg-pad:2px;display:flex;align-items:center;gap:var(--seg-pad);padding:var(--seg-pad);border-radius:calc(var(--pill-r) + var(--seg-pad));background:var(--pill-track)}
+#tabs button{color:var(--sub)}
+#tabs button[aria-pressed=true]{color:var(--ink)}
+button:hover,.btn:hover{background:var(--pill-hover)}
+button[aria-pressed=true]{background:var(--pill-on);box-shadow:var(--pill-on-shadow)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:22px}
-.card{border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:transform .25s}
+.card{--card-r:24px;--card-pad:10px;--pill-r:calc(var(--card-r) - var(--card-pad));--pill-h:calc(var(--pill-r) * 2);--pill-icon:12px;--pill-pad-base:7px;border-radius:var(--card-r);padding:var(--card-pad);display:flex;flex-direction:column;gap:8px;transition:transform .25s}
 .card:hover{transform:translateY(-3px)}
-.pic{aspect-ratio:16/10;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-size:52px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4c9dff,#a58bfa)}
+.pic{aspect-ratio:16/10;border-radius:calc(var(--card-r) - var(--card-pad));overflow:hidden;display:grid;place-items:center;font-size:52px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4c9dff,#a58bfa)}
 .pic img{width:100%;height:100%;object-fit:cover}
-.card h2{font-size:17px;padding:0 6px}.desc{padding:0 6px;color:var(--sub);font-size:13px;line-height:1.45}.row{display:flex;align-items:center;gap:4px;padding-left:6px;color:var(--sub);font-size:13px}
-.row span:first-child{margin-right:auto}.go{color:var(--accent);font-weight:600}
+.card h2{font-size:17px;padding:0 6px}.desc{padding:0 6px;color:var(--sub);font-size:13px;line-height:1.45}.row{display:flex;align-items:center;gap:3px;padding-left:6px;color:var(--sub);font-size:13px}
+.row span:first-child{margin-right:auto}
+.row .chip{--pill-h:24px;--pill-r:calc(var(--pill-h) / 2);--pill-icon:12px;--pill-pad-base:7px}
+.row button,.row .btn{font-size:12px}.go{color:var(--accent);font-weight:600}
 dialog{margin:auto;color:inherit;border-radius:24px;padding:20px;width:min(360px,calc(100vw - 32px))}
 dialog::backdrop{background:#0006}
 form{display:grid;gap:12px}label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+form>div{display:flex;gap:6px;justify-content:flex-end}
 input,select{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:10px;padding:7px 10px;width:100%}
 option{background:Canvas;color:CanvasText}
 #note{margin-top:14px;font-size:13px;color:var(--sub)}
@@ -44,10 +58,10 @@ option{background:Canvas;color:CanvasText}
 <div class="wrap">
  <header class="glass">
   <h1>K³ STUDIO HUB</h1>
-  <nav id="tabs"><button data-f="">전체</button><button data-f="game">게임</button><button data-f="app">앱</button></nav>
-  <button id="theme">테마</button>
-  <button id="add" hidden>+ 추가</button>
-  <button id="save" hidden>사이트 파일 내려받기</button>
+  <nav id="tabs" aria-label="분류"><button data-f="">전체</button><button data-f="game">게임</button><button data-f="app">앱</button></nav>
+  <button id="theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>테마</button>
+  <button id="add" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>추가</button>
+  <button id="save" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>사이트 파일 내려받기</button>
  </header>
  <p id="note" role="status"></p>
  <main id="grid"></main>
@@ -81,7 +95,7 @@ function render(){
   if(filter&&it.type!==filter)return;
   const card=el('article',{className:'card glass'}),pic=el('div',{className:'pic'}),row=el('div',{className:'row'});
   if(it.img)pic.append(el('img',{src:it.img,alt:it.title,loading:'lazy'}));else pic.textContent=it.title.charAt(0);
-  row.append(el('span',{textContent:(it.type==='game'?'게임':'앱')+(it.ver?' · '+it.ver:'')}));
+  row.append(el('span',{className:'chip',textContent:(it.type==='game'?'게임':'앱')+(it.ver?' · '+it.ver:'')}));
   if(EDIT){
    const ed=el('button',{textContent:'수정'}),rm=el('button',{textContent:'삭제'});
    ed.onclick=()=>open(i);
