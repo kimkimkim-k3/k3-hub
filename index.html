@@ -29,7 +29,7 @@ button:hover,.btn:hover,button[aria-pressed=true]{background:var(--glass)}
 .card:hover{transform:translateY(-3px)}
 .pic{aspect-ratio:16/10;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-size:52px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4c9dff,#a58bfa)}
 .pic img{width:100%;height:100%;object-fit:cover}
-.card h2{font-size:17px;padding:0 6px}.row{display:flex;align-items:center;gap:4px;padding-left:6px;color:var(--sub);font-size:13px}
+.card h2{font-size:17px;padding:0 6px}.desc{padding:0 6px;color:var(--sub);font-size:13px;line-height:1.45}.row{display:flex;align-items:center;gap:4px;padding-left:6px;color:var(--sub);font-size:13px}
 .row span:first-child{margin-right:auto}.go{color:var(--accent);font-weight:600}
 dialog{margin:auto;color:inherit;border-radius:24px;padding:20px;width:min(360px,calc(100vw - 32px))}
 dialog::backdrop{background:#0006}
@@ -61,7 +61,7 @@ option{background:Canvas;color:CanvasText}
   <div><button type="submit">저장</button><button type="button" id="cancel">취소</button></div>
  </form>
 </dialog>
-<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png"},{"title":"글래스 메모장","type":"app","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png"}]</script>
+<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png"},{"title":"글래스 메모장","type":"app","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png"},{"title":"K³ AI","type":"app","ver":"v1.1.1","desc":"배배배님 제작 Windows 데스크톱 AI 앱","url":"https://github.com/Beahaaaaaa/K3-AI/releases/latest","img":"assets/k3-ai.png"}]</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),EDIT=new URLSearchParams(location.search).has('edit');
@@ -81,7 +81,7 @@ function render(){
   if(filter&&it.type!==filter)return;
   const card=el('article',{className:'card glass'}),pic=el('div',{className:'pic'}),row=el('div',{className:'row'});
   if(it.img)pic.append(el('img',{src:it.img,alt:it.title,loading:'lazy'}));else pic.textContent=it.title.charAt(0);
-  row.append(el('span',{textContent:it.type==='game'?'게임':'앱'}));
+  row.append(el('span',{textContent:(it.type==='game'?'게임':'앱')+(it.ver?' · '+it.ver:'')}));
   if(EDIT){
    const ed=el('button',{textContent:'수정'}),rm=el('button',{textContent:'삭제'});
    ed.onclick=()=>open(i);
@@ -89,7 +89,7 @@ function render(){
    row.append(ed,rm);
   }
   row.append(it.url?el('a',{className:'btn go',href:it.url,textContent:'열기',target:'_blank',rel:'noopener'}):el('span',{textContent:'준비 중'}));
-  card.append(pic,el('h2',{textContent:it.title}),row);$('grid').append(card);
+  if(it.desc)card.append(pic,el('h2',{textContent:it.title}),el('p',{className:'desc',textContent:it.desc}),row);else card.append(pic,el('h2',{textContent:it.title}),row);$('grid').append(card);
  });
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
 }
@@ -109,7 +109,7 @@ $('form').onsubmit=async e=>{
  if(/^(javascript|data|vbscript):/i.test(url))return alert('웹 주소를 입력해 주세요');
  let img=items[editing]?.img||'';
  if(file)try{img=await shrink(file)}catch{return alert('이 사진은 열 수 없어요')}
- const it={title,type:$('type').value,url,img};
+ const it={...(items[editing]||{}),title,type:$('type').value,url,img};
  if(editing<0)items.push(it);else items[editing]=it;
  $('dlg').close();store();render();
 };
