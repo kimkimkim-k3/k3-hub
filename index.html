@@ -75,6 +75,36 @@ input,select{font:inherit;color:var(--ink);background:var(--glass);border:1px so
 option{background:Canvas;color:CanvasText}
 #note{margin-top:14px;font-size:13px;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* redesign: 유리는 탐색 막대에만, 콘텐츠는 불투명 */
+:root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#66666d;--surface:#fff;--fill:#0071e3}
+:root[data-theme=dark]{--bg:#000;--ink:#f5f5f7;--sub:#a1a1a6;--surface:#1c1c1e;--fill:#0a6fd8}
+body{background:var(--bg);word-break:keep-all}
+.intro{padding:72px 4px 40px}.intro h2{font-size:clamp(32px,6vw,56px);line-height:1.15;letter-spacing:-.035em}
+.intro p{margin-top:14px;font-size:clamp(16px,2.2vw,20px);color:var(--sub)}
+#grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card.glass{background:var(--surface);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.glass::before{display:none}
+.card .row{margin-top:auto}.card h2{padding-top:4px}
+.btn.go,.btn.go:hover{background:var(--fill);color:#fff}.btn.go:hover{filter:brightness(1.1)}
+@media (min-width:700px){
+.card.featured{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr auto auto;column-gap:18px}
+.featured .pic{grid-area:1/1/4/2}.featured h2{grid-area:1/2;align-self:end;font-size:32px;letter-spacing:-.03em}
+.featured .desc{grid-area:2/2;font-size:16px}.featured .row{grid-area:3/2;align-self:end}}
+.guide{margin-top:72px}.guide h2{font-size:28px;letter-spacing:-.025em;margin-bottom:16px}
+.guide ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;counter-reset:s}
+.guide li{background:var(--surface);border-radius:24px;padding:20px;color:var(--sub);counter-increment:s}
+.guide li b{display:block;color:var(--ink);font-size:17px}.guide li b::before{content:counter(s) ". "}
+footer{margin-top:56px;padding:20px 4px;border-top:1px solid #8884;color:var(--sub);font-size:13px}footer a{color:inherit}
+.find{--pill-icon:16px;display:flex;align-items:center;gap:6px;height:var(--pill-h);padding:0 calc(12px + .21 * var(--pill-r)) 0 calc((var(--pill-h) - var(--pill-icon)) / 2);border-radius:var(--pill-r);background:var(--pill-track)}
+.find:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.find input{border:0;background:none;outline:0;padding:0;width:130px;font-size:13px}
+textarea{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:10px;padding:7px 10px;width:100%;resize:vertical}
+input,select,textarea{border-color:#8885}
+.pic img.shot{object-fit:contain}
+.todo{padding:0 6px;font-size:13px;color:var(--sub);opacity:.7}
+.updates{margin-top:72px}.updates h2{font-size:28px;letter-spacing:-.025em;margin-bottom:16px}
+.updates article{background:var(--surface);border-radius:24px;padding:20px;margin-bottom:12px}
+.updates h3{font-size:17px}.updates p{color:var(--sub);white-space:pre-line}
 </style>
 </head>
 <body>
@@ -83,23 +113,42 @@ option{background:Canvas;color:CanvasText}
  <header class="glass elas">
   <h1>K³ STUDIO HUB</h1>
   <nav id="tabs" aria-label="분류"><span class="seg-pill" aria-hidden="true"></span><button data-f="">전체</button><button data-f="game">게임</button><button data-f="app">앱</button></nav>
+  <div class="find"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="앱 검색" aria-label="앱 검색"></div>
   <button id="theme" class="elas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>테마</button>
   <button id="add" class="elas" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>추가</button>
   <button id="save" class="elas" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>사이트 파일 내려받기</button>
  </header>
  <p id="note" role="status"></p>
+ <section class="intro">
+  <h2>작게 만들고,<br>오래 쓰는 것들.</h2>
+  <p>K³ STUDIO의 Windows 앱과 게임을 여기에서 받아 보세요.</p>
+ </section>
  <main id="grid"></main>
+ <section class="updates" hidden><h2>업데이트 소식</h2><div id="updates"></div></section>
+ <section class="guide">
+  <h2>Windows 앱 설치하기</h2>
+  <ol>
+   <li><b>받기 누르기</b>GitHub의 최신 릴리스 페이지가 열립니다.</li>
+   <li><b>파일 내려받기</b>Assets 목록에서 설치 파일이나 압축 파일을 받습니다.</li>
+   <li><b>실행하기</b>압축 파일이라면 먼저 푼 뒤 실행합니다.</li>
+  </ol>
+ </section>
+ <footer>K³ STUDIO, <a href="https://github.com/kimkimkim-k3" target="_blank" rel="noopener">GitHub에서 보기</a></footer>
 </div>
 <dialog id="dlg">
  <form id="form">
   <label>제목<input id="title" required maxlength="40"></label>
   <label>분류<select id="type"><option value="app">앱</option><option value="game">게임</option></select></label>
   <label>링크<input id="url" placeholder="https://"></label>
+  <label>설명 한 줄<input id="f-desc" maxlength="80" placeholder="무엇이 편한지"></label>
+  <label>버전<input id="f-ver" maxlength="20" placeholder="v1.0.0"></label>
+  <label>업데이트 소식 (2~3줄)<textarea id="f-news" rows="3" maxlength="300"></textarea></label>
+  <label>실행 화면<input id="f-shot" type="file" accept="image/*"></label>
   <label>사진<input id="file" type="file" accept="image/*"></label>
   <div><button type="submit" class="elas">저장</button><button type="button" id="cancel" class="elas">취소</button></div>
  </form>
 </dialog>
-<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png"},{"title":"글래스 메모장","type":"app","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png"},{"title":"Gleg AI","type":"app","ver":"v1.1.1","url":"https://github.com/Beahaaaaaa/K3-AI/releases/latest","img":"assets/k3-ai.png"},{"title":"레볼루션 RPG","type":"game","url":"https://www.roblox.com/ko/games/107896327321201/unnamed","img":"assets/revolution-rpg.jpg"}]</script>
+<script type="application/json" id="data">[{"title":"글래스 캘린더","type":"app","url":"https://github.com/kimkimkim-k3/glass-calendar/releases/latest","img":"assets/glass-calendar.png","desc":""},{"title":"글래스 메모장","type":"app","url":"https://github.com/kimkimkim-k3/glass-memo/releases/latest","img":"assets/glass-memo.png","desc":""},{"title":"Gleg AI","type":"app","ver":"v1.1.1","url":"https://github.com/Beahaaaaaa/K3-AI/releases/latest","img":"assets/k3-ai.png","desc":""},{"title":"레볼루션 RPG","type":"game","url":"https://www.roblox.com/ko/games/107896327321201/unnamed","img":"assets/revolution-rpg.jpg","desc":""}]</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),EDIT=new URLSearchParams(location.search).has('edit');
@@ -381,11 +430,13 @@ tabs.addEventListener('click',e=>{
 });
 
 function render(instant){
- $('grid').textContent='';
+ $('grid').textContent='';$('updates').textContent='';
+ const norm=v=>v.toLowerCase().replace(/\s+/g,''),query=norm($('q').value);
  items.forEach((it,i)=>{
   if(filter&&it.type!==filter)return;
-  const card=el('article',{className:'card glass elas'}),pic=el('div',{className:'pic'}),row=el('div',{className:'row'});
-  if(it.img)pic.append(el('img',{src:it.img,alt:it.title,loading:'lazy'}));else pic.textContent=it.title.charAt(0);
+  if(query&&![it.title,it.desc,it.news,it.ver,it.url,it.type,it.type==='game'?'게임 game':'앱 어플 app windows 윈도우',/roblox/i.test(it.url)?'로블록스':''].some(v=>norm(v||'').includes(query)))return;
+  const card=el('article',{className:'card glass elas'+($('grid').childElementCount?'':' featured')}),pic=el('div',{className:'pic'}),row=el('div',{className:'row'});
+  if(it.shot||it.img)pic.append(el('img',{src:it.shot||it.img,alt:it.title+(it.shot?' 실행 화면':''),className:it.shot?'shot':'',loading:'lazy'}));else pic.textContent=it.title.charAt(0);
   row.append(el('span',{className:'chip',textContent:(it.type==='game'?'게임':'앱')+(it.ver?' · '+it.ver:'')}));
   if(EDIT){
    const ed=el('button',{className:'elas',textContent:'수정'}),rm=el('button',{className:'elas',textContent:'삭제'});
@@ -393,20 +444,25 @@ function render(instant){
    rm.onclick=()=>{if(rm.textContent==='삭제'){rm.textContent='정말 삭제?';return}items.splice(i,1);store();render()};
    row.append(ed,rm);
   }
-  row.append(it.url?el('a',{className:'btn go elas',href:it.url,textContent:'열기',target:'_blank',rel:'noopener'}):el('span',{textContent:'준비 중'}));
+  row.append(it.url?el('a',{className:'btn go elas',href:it.url,textContent:it.type==='game'?'플레이':'받기',target:'_blank',rel:'noopener'}):el('span',{textContent:'준비 중'}));
   if(it.desc)card.append(pic,el('h2',{textContent:it.title}),el('p',{className:'desc',textContent:it.desc}),row);else card.append(pic,el('h2',{textContent:it.title}),row);$('grid').append(card);
+  if(EDIT){const miss=[!it.shot&&'실행 화면',!it.desc&&'설명',!it.ver&&'버전',!it.news&&'업데이트 소식'].filter(Boolean);if(miss.length)row.before(el('p',{className:'todo',textContent:'비어 있음: '+miss.join(', ')}))}
+  if(it.news){const a=el('article',{});a.append(el('h3',{textContent:it.title+(it.ver?' '+it.ver:'')}),el('p',{textContent:it.news}));$('updates').append(a)}
   card.querySelectorAll('.btn,button').forEach(elastic);elastic(card);
  });
+ document.querySelector('.updates').hidden=!$('updates').childElementCount;
+ document.querySelector('.intro').hidden=!!query;
+ if(!$('grid').childElementCount)$('grid').append(el('p',{textContent:query?'검색 결과가 없어요. 다른 이름으로 찾아보세요.':'아직 등록된 항목이 없어요.'}));
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
  syncSeg(!!instant);
 }
 function open(i){
  editing=i;const it=items[i]||{title:'',type:'app',url:''};
- $('form').reset();$('title').value=it.title;$('type').value=it.type;$('url').value=it.url;$('dlg').showModal();
+ $('form').reset();$('title').value=it.title;$('type').value=it.type;$('url').value=it.url;$('f-desc').value=it.desc||'';$('f-ver').value=it.ver||'';$('f-news').value=it.news||'';$('dlg').showModal();
 }
-const shrink=file=>new Promise((ok,no)=>{
+const shrink=(file,max=800)=>new Promise((ok,no)=>{
  const img=new Image(),src=URL.createObjectURL(file);
- img.onload=()=>{const k=Math.min(1,800/img.width),c=el('canvas',{width:img.width*k,height:img.height*k});c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(src);ok(c.toDataURL('image/webp',.82))};
+ img.onload=()=>{const k=Math.min(1,max/img.width),c=el('canvas',{width:img.width*k,height:img.height*k});c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(src);ok(c.toDataURL('image/webp',.82))};
  img.onerror=no;img.src=src;
 });
 $('form').onsubmit=async e=>{
@@ -415,20 +471,22 @@ $('form').onsubmit=async e=>{
  if(!title)return;
  if(/^(javascript|data|vbscript):/i.test(url))return alert('웹 주소를 입력해 주세요');
  let img=items[editing]?.img||'';
- if(file)try{img=await shrink(file)}catch{return alert('이 사진은 열 수 없어요')}
- const it={...(items[editing]||{}),title,type:$('type').value,url,img};
+ let shot=items[editing]?.shot||'';const sf=$('f-shot').files[0];
+ try{if(file)img=await shrink(file);if(sf)shot=await shrink(sf,1400)}catch{return alert('이 사진은 열 수 없어요')}
+ const it={...(items[editing]||{}),title,type:$('type').value,url,img,shot,desc:$('f-desc').value.trim(),ver:$('f-ver').value.trim(),news:$('f-news').value.trim()};
  if(editing<0)items.push(it);else items[editing]=it;
  $('dlg').close();store();render();
 };
 $('cancel').onclick=()=>$('dlg').close();
 $('add').onclick=()=>open(-1);
+$('q').oninput=()=>{if($('q').value.trim())filter='';render(true)};
 const theme=t=>document.documentElement.dataset.theme=t;
 let t;try{t=localStorage.getItem('k3-theme')}catch{}
 theme(t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('theme').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(n);try{localStorage.setItem('k3-theme',n)}catch{}};
 $('save').onclick=()=>{
  const doc=document.documentElement.cloneNode(true),q=s=>doc.querySelector(s);
- doc.removeAttribute('data-theme');q('#grid').textContent='';q('#note').textContent='';q('#dlg').removeAttribute('open');
+ doc.removeAttribute('data-theme');q('#grid').textContent='';q('#updates').textContent='';q('.updates').setAttribute('hidden','');q('.intro').removeAttribute('hidden');q('#note').textContent='';q('#dlg').removeAttribute('open');
  q('#add').setAttribute('hidden','');q('#save').setAttribute('hidden','');
  q('#data').textContent=JSON.stringify(items).replace(/</g,'\\u003c');
  // drop runtime-only physics state from the saved copy
